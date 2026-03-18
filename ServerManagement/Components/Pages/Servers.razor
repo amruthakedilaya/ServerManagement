@@ -1,0 +1,114 @@
+﻿@page "/servers"
+
+@inject NavigationManager NavigationManager
+
+<h3>Servers</h3>
+<br />
+<br />
+@*<ServerComponent></ServerComponent>*@
+
+<br />
+
+@*<ServerComponent></ServerComponent>*@
+<div class="container-fluid text-center">
+    <!-- Use a horizontal, no-wrap flex container so all images stay in one line and can scroll if they don't fit -->
+    <div class="server-list">
+        @foreach (var city in cities)
+        {
+            <div class="server-item">
+                <div class="card server-card">
+                    <img src="@($"/images/{city}.png")" class="card-img-top server-img" alt="@city">
+                    <div class="card-body text-center">
+                        <button type="button" class="btn btn-primary">@city</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+</div>
+<br />
+
+    @*For blazor ssr interactivity dynamic page rendering*@
+    @*<p>
+    <ServerComponent ></ServerComponent>
+     </p>*@
+    @*to enable server interactivity*@
+    <ServerComponent @rendermode="InteractiveServer"></ServerComponent>
+
+
+
+<ul>  .
+    @foreach (var server in servers)
+    {
+        <li>
+            @server.Name in @server.City is
+            <span style="color:@((server.IsOnline ? "green" : "red"))">
+                @(server.IsOnline ? "online" : "offline")
+            </span>
+            <a href="/servers/@server.ServerId" class="btn btn-link">Edit</a>
+            &nbsp;
+            <EditForm 
+                Model="server"
+                FormName="@($"form-server-{server.ServerId}")"
+                OnValidSubmit="@(() =>{DeleteServer(server.ServerId);})">
+                <button type="submit" class="btn btn-primary">Delete</button>
+            </EditForm>            
+
+        </li>
+    }
+</ul>
+<p>
+    <a href="/servers/add" class="btn btn-primary">Add Server</a>
+</p>
+
+<style>
+    /* Ensure all city images are the same size and show the whole image without cropping */
+    .server-img {
+        width: 100%;
+        height: 150px; /* adjust as needed */
+        object-fit: contain; /* show whole image (may letterbox) */
+        object-position: center;
+        background-color: #f8f9fa; /* provides neutral fill when aspect ratios differ */
+        display: block;
+    }
+
+    /* Layout: keep all image cards on a single horizontal line and allow horizontal scroll if needed */
+    .server-list {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        overflow-x: auto;
+        padding: 0.5rem 0;
+        align-items: flex-start;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .server-item {
+        flex: 0 0 auto; /* don't shrink, don't grow */
+        width: 180px; /* card width - adjust as needed */
+    }
+
+    .server-card {
+        height: 100%;
+    }
+</style>
+
+@code {
+
+    private List<Server> servers = ServersRepository.GetServerByCity("Toronto");
+
+    private List<String> cities = CitiesRepository.GetCities();
+
+    private void DeleteServer(int serverId)
+    {
+        if(serverId>0)
+        {
+            ServersRepository.DeleteServer(serverId);
+            // NavigationManager.Refresh();
+            //or use
+            NavigationManager.NavigateTo("/servers");//this will cause the page to reload and show the updated list of servers after deletion
+        }
+
+    }
+}
